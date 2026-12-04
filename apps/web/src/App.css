@@ -3664,6 +3664,63 @@ input[type='time'] {
   padding: 24px 8px;
 }
 
+.inbox__pick {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+
+.inbox__pick h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.inbox__pick p {
+  margin: 0;
+}
+
+.inbox__pick svg {
+  color: var(--roxo-nexo);
+}
+
+/* Ao arrastar um cartão, aparece embaixo a saída do funil, como nos quadros de vendas. */
+.board-exit {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: min(420px, calc(100vw - 32px));
+  justify-content: center;
+  padding: 18px 24px;
+  border: 2px dashed var(--cor-borda-forte);
+  border-radius: 20px;
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-2);
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.board-exit--over {
+  border-style: solid;
+  border-color: var(--roxo-nexo);
+  background: color-mix(in srgb, var(--roxo-nexo) 10%, var(--cor-superficie));
+}
+
+.deal--dragging {
+  opacity: 0.45;
+}
+
+.deal[draggable='true'] {
+  cursor: grab;
+}
+
 .inbox__rows {
   list-style: none;
   margin: 0;
@@ -5484,7 +5541,8 @@ a.button {
   height: 100%;
 }
 
-.board {
+/* Quadro branco: classe própria, para não desmontar o quadro de Etapas (.board). */
+.wboard {
   display: grid;
   gap: 8px;
   margin-top: 8px;

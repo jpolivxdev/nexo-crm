@@ -151,7 +151,14 @@ export function Conversations({ id, go }: { id: string | null; go: (to: string) 
           {id ? (
             <Open key={id} id={id} go={go} onChange={() => void list.reload()} />
           ) : (
-            <p className="muted inbox__pick">Escolha uma conversa à esquerda.</p>
+            <div className="inbox__pick">
+              <MessagesSquare aria-hidden="true" size={28} />
+              <h2>Nenhuma conversa aberta</h2>
+              <p className="muted">
+                Toque num nome da lista para ler aqui tudo o que a cliente e o robô conversaram pelo
+                WhatsApp. Daí você pode responder ou assumir a conversa no lugar do robô.
+              </p>
+            </div>
           )}
         </section>
       </div>

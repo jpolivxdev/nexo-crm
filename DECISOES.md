@@ -504,3 +504,10 @@ Pedido do JP: usar o efeito "liquid glass logo reveal" com a logo da nexo na pá
 - **Onde aparece:** sozinho em todo botão só de ícone com `aria-label` (`icon-button`, ferramentas e cores do quadro, fechar do tour, botão do Nex, concluir tarefa); no menu lateral (recolhido: nome e explicação da seção; aberto: só a explicação); nos campos dos modelos de mensagem. Qualquer elemento novo entra com `data-tip`, `data-tip-sub` (atalho ou detalhe) e `data-tip-side`. Os `title` nativos que davam dica dupla saíram.
 - **Cores:** claro = pílula Tinta, texto Papel, detalhe Lavanda; escuro = pílula Papel, texto Tinta, detalhe Grafite. Fonte Inter.
 - **Acessibilidade:** abre com o mouse (350 ms na primeira vez, na hora depois) e com o foco do teclado; Esc fecha; quando o texto é diferente do nome do botão, vira `aria-describedby`. Não abre no toque. Com "reduzir movimento", aparece e some sem deslizar.
+
+## Funil de Etapas de volta em colunas (04/12/2026)
+
+- **O que aconteceu (fato):** um possível cliente abriu a demo e viu a tela Etapas como lista, sem colunas. Causa: o Quadro branco do Premium (P7, 10/11/2026) criou um estilo `.board` com `display: grid`, o mesmo nome do quadro de Etapas, e empilhou as colunas uma embaixo da outra em todo o painel. O Quadro branco passou a usar `.wboard`; um teste lê o `App.css` e falha se outra regra `.board` voltar a usar grid.
+- **Saída do funil ao arrastar (referência de comportamento: funil de vendas do Kommo, sem copiar visual):** ao começar a arrastar um cartão no computador, aparece embaixo da tela "Solte aqui: Não seguiu". Soltar ali move a cliente para a etapa de saída. Fica no corpo da página porque o vidro do painel prende o `position: fixed`. Fonte: https://support.kommo.com/docs/move-leads-through-pipeline-stages.md
+- **Conversas sem conversa aberta:** "Escolha uma conversa à esquerda" foi lido como uma ação ("colocar a conversa à esquerda"). Agora explica o que a área mostra e o que dá para fazer.
+- **Fora deste PR, aguardando o JP:** régua de relacionamento automática e disparo de e-mail com acompanhamento de abertura.
