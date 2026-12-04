@@ -1,4 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -145,5 +147,60 @@ describe('quadro de etapas', () => {
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
     expect(String(post?.[0])).toContain('/panel/deals/d2/stage');
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ stageId: 's2' });
+  });
+
+  it('ao arrastar um cartão, aparece embaixo a saída do funil e soltar move para "Não seguiu"', async () => {
+    localStorage.clear();
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      const path = String(url).replace(/^\/api/, '');
+      const body =
+        path === '/auth/me'
+          ? OWNER
+          : path === '/panel/pipeline'
+            ? {
+                id: 'p1',
+                name: 'Funil',
+                timeZone: 'America/Sao_Paulo',
+                stages: [
+                  stage('s1', 'Novo contato', 'new', 'OPEN', [
+                    { id: 'd1', since: new Date().toISOString(), nextAt: null, contact },
+                  ]),
+                  stage('s3', 'Não seguiu', 'lost', 'LOST'),
+                ],
+              }
+            : {};
+      void init;
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    window.location.hash = '#/etapas';
+    render(<App />);
+
+    const card = (await screen.findByText('Cliente Exemplo 1 (demo)')).closest('li')!;
+    expect(screen.queryByTestId('saida-do-funil')).toBeNull();
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (k: string, v: string) => data.set(k, v),
+      getData: (k: string) => data.get(k) ?? '',
+      effectAllowed: 'all',
+    };
+    fireEvent.dragStart(card, { dataTransfer });
+    const exit = await screen.findByTestId('saida-do-funil');
+    expect(exit).toHaveTextContent('Solte aqui: Não seguiu');
+    fireEvent.drop(exit, { dataTransfer });
+    const post = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST');
+    expect(String(post?.[0])).toContain('/panel/deals/d1/stage');
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ stageId: 's3' });
+  });
+
+  it('nenhum outro estilo desmonta as colunas do quadro (.board é só das Etapas)', () => {
+    // O Quadro branco usava .board com display: grid e empilhava as colunas como lista.
+    const css = readFileSync(join(process.cwd(), 'src/App.css'), 'utf8');
+    const blocks = [...css.matchAll(/(^|\n)\.board \{([^}]*)\}/g)].map((m) => m[2]);
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const b of blocks) expect(b).not.toMatch(/display:\s*grid/);
   });
 });
