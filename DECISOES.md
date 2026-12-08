@@ -511,3 +511,13 @@ Pedido do JP: usar o efeito "liquid glass logo reveal" com a logo da nexo na pá
 - **Saída do funil ao arrastar (referência de comportamento: funil de vendas do Kommo, sem copiar visual):** ao começar a arrastar um cartão no computador, aparece embaixo da tela "Solte aqui: Não seguiu". Soltar ali move a cliente para a etapa de saída. Fica no corpo da página porque o vidro do painel prende o `position: fixed`. Fonte: https://support.kommo.com/docs/move-leads-through-pipeline-stages.md
 - **Conversas sem conversa aberta:** "Escolha uma conversa à esquerda" foi lido como uma ação ("colocar a conversa à esquerda"). Agora explica o que a área mostra e o que dá para fazer.
 - **Fora deste PR, aguardando o JP:** régua de relacionamento automática e disparo de e-mail com acompanhamento de abertura.
+
+## Funil de vendas, protótipo da demo (08/12/2026)
+
+- **Pedido do JP:** um protótipo de funil de vendas no estilo de um CRM de mercado (print de referência), mais bonito que as Etapas, para mostrar ao Pedro e ao Coca e ao possível cliente. "É um teste, só quero mostrar como seria."
+- **Onde fica:** só na demonstração. Menu "Funil de vendas" (some fora da demo) e link direto `#/demo-funil`, que entra na demo sem o tour geral. Tela em `screens/SalesFunnel.tsx`, estilo em `styles/funnel.css`.
+- **Dados:** 18 contatos de exemplo, inventados, no próprio arquivo; nada vai para o servidor e recarregar recomeça. A tela diz "Prévia com dados de exemplo" além da faixa da demo. Os nomes ficam sem "(demo)" para o cartão parecer o real; a marcação de demo vem da faixa e do selo.
+- **Cartão:** avatar com iniciais nas cores da marca (Roxo, Azul Elo, Lavanda, Lilás; sem foto de banco de imagem), selo do canal (WhatsApp, Instagram, ligação, site), nome, há quanto tempo, o que a pessoa quer, valor, etiqueta, última mensagem e a tarefa (hoje, atrasada, sem tarefa). Na primeira coluna aparece a mensagem em balão. Topo: total de contatos e valor; cada coluna mostra contagem e soma.
+- **Cores de situação:** verde (WhatsApp e tarefa de hoje), vermelho (tarefa atrasada) e âmbar (sem tarefa), na mesma exceção das cores das etapas. Texto sempre junto.
+- **Mexer:** arrastar entre colunas no computador; tocar no cartão abre o painel do contato, com a etapa num seletor (vale no celular). Responder, criar tarefa e mandar proposta não funcionam no protótipo, e o painel diz isso.
+- **Se aprovarem:** ligar nos dados reais (atendimentos do CRM Premium já têm valor, responsável e tarefa) e decidir se substitui o quadro de Etapas ou fica como visão de vendas.

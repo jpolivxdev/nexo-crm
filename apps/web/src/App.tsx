@@ -11,6 +11,7 @@ import {
   Presentation,
   Repeat2,
   SquareKanban,
+  TrendingUp,
   Settings as Settings2,
   Users,
 } from 'lucide-react';
@@ -74,11 +75,12 @@ import { BrandSettings } from './screens/BrandSettings';
 import { Templates } from './screens/Templates';
 import { Boards } from './screens/Boards';
 import { Today } from './screens/Today';
+import { SalesFunnel } from './screens/SalesFunnel';
 
 // Vidro do painel: vale desde o primeiro desenho (preferência deste aparelho).
 applyGlass();
 
-const NAV: (SidebarItem & { feature?: Feature })[] = [
+const NAV: (SidebarItem & { feature?: Feature; demoOnly?: boolean })[] = [
   { to: '/hoje', label: 'Hoje', Icon: House, hint: 'O resumo do dia e o que precisa de você' },
   {
     to: '/agenda',
@@ -116,6 +118,14 @@ const NAV: (SidebarItem & { feature?: Feature })[] = [
     Icon: SquareKanban,
     group: 'Atendimento',
     hint: 'Onde cada cliente está, do contato ao retorno',
+  },
+  {
+    to: '/funil-vendas',
+    label: 'Funil de vendas',
+    Icon: TrendingUp,
+    group: 'Atendimento',
+    demoOnly: true,
+    hint: 'Prévia: cada pessoa interessada, do primeiro oi até fechar',
   },
   {
     to: '/paineis',
@@ -210,6 +220,7 @@ function publicScreen(route: string, loggedIn: boolean): ReactNode {
   const token = new URLSearchParams(query).get('token') ?? '';
   if (path === '/demo') return <DemoStart />;
   if (path === '/demo-premium') return <DemoStart premium />;
+  if (path === '/demo-funil') return <DemoStart to="/funil-vendas" />;
   if (path === '/nova-senha') return <ResetPassword token={token} />;
   if (path === '/confirmar-email') return <ConfirmEmail token={token} />;
   if (loggedIn) return null;
@@ -350,6 +361,7 @@ function Panel({ me }: { me: Me }) {
   ).filter(
     (n) =>
       (!n.feature || has(n.feature)) &&
+      (!n.demoOnly || isDemo()) &&
       allowedSection(n.to) &&
       (!TEAM_ONLY.includes(n.to) || !me.acting),
   );
@@ -442,6 +454,8 @@ function Panel({ me }: { me: Me }) {
           : undefined
       }
     />
+  ) : section === '/funil-vendas' && isDemo() ? (
+    <SalesFunnel />
   ) : section === '/chat' && !me.acting ? (
     <TeamChat
       id={chatMatch?.[1] ?? null}
@@ -581,13 +595,15 @@ function Panel({ me }: { me: Me }) {
 }
 
 /** Entra na demonstração: liga o modo demo, lê a "sessão" fictícia e abre o Hoje. */
-function DemoStart({ premium = false }: { premium?: boolean }) {
+function DemoStart({ premium = false, to = '/hoje' }: { premium?: boolean; to?: string }) {
   const { refresh } = useAuth();
   useEffect(() => {
     enterDemo(premium);
+    // Link direto para uma tela (ex.: o funil de vendas): sem o tour geral por cima.
+    if (to !== '/hoje') takeDemoTour();
     void refresh().then(() => {
-      window.location.hash = '/hoje';
+      window.location.hash = to;
     });
-  }, [refresh, premium]);
+  }, [refresh, premium, to]);
   return <Loading />;
 }
