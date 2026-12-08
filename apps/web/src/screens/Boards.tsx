@@ -799,7 +799,7 @@ function Canvas({ board, go }: { board: BoardData; go: (to: string) => void }) {
   const showStyle = tool !== 'select' && tool !== 'hand' ? tool : selectedEl?.type;
 
   return (
-    <div className="board">
+    <div className="wboard">
       <div className="board__head">
         <button
           type="button"

@@ -11,9 +11,11 @@ import {
   MoreHorizontal,
   SquareKanban,
   UserRound,
+  UserX,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { type DragEvent, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Banner, Loading } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { contactName, money, phone } from '../lib/format';
@@ -85,6 +87,8 @@ export function Pipeline({ go, crm }: { go: (to: string) => void; crm?: CrmConte
   const refs = useLoad(async () => (crm ? loadCrmRefs() : null), crm ? 'crm-refs' : 'crm-refs-off');
   const [actionError, setActionError] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  // Cartão sendo arrastado: mostra a saída do funil embaixo da tela.
+  const [dragging, setDragging] = useState<string | null>(null);
   const [view, setView] = useState<'quadro' | 'lista'>(readView);
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
@@ -209,6 +213,11 @@ export function Pipeline({ go, crm }: { go: (to: string) => void; crm?: CrmConte
               premium={Boolean(crm)}
               onOpen={() => (crm ? setOpenDealId(deal.id) : go(`/clientes/${deal.contact.id}`))}
               onMove={(stageId) => void move(deal.id, stageId)}
+              dragging={dragging === deal.id}
+              onDrag={(on) => {
+                setDragging(on ? deal.id : null);
+                if (!on) setDropTarget(null);
+              }}
             />
           ))}
         </ul>
@@ -457,6 +466,31 @@ export function Pipeline({ go, crm }: { go: (to: string) => void; crm?: CrmConte
             {exits.length > 0 && <div className="board__divider" aria-hidden="true" />}
             {exits.map(column)}
           </div>
+          {dragging &&
+            exits[0] &&
+            !exits.some((s) => s.deals.some((d) => d.id === dragging)) &&
+            // No corpo da página: o vidro do painel prende o position: fixed dentro dele.
+            createPortal(
+              <div
+                className={dropTarget === 'saida' ? 'board-exit board-exit--over' : 'board-exit'}
+                data-testid="saida-do-funil"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDropTarget('saida');
+                }}
+                onDragLeave={() => setDropTarget((t) => (t === 'saida' ? null : t))}
+                onDrop={(e: DragEvent) => {
+                  e.preventDefault();
+                  const dealId = e.dataTransfer.getData('text/plain') || dragging;
+                  setDropTarget(null);
+                  setDragging(null);
+                  if (dealId) void move(dealId, exits[0]!.id);
+                }}
+              >
+                <UserX aria-hidden="true" size={20} /> Solte aqui: {exits[0].name}
+              </div>,
+              document.body,
+            )}
         </>
       )}
     </>
@@ -618,6 +652,8 @@ function DealCard({
   premium = false,
   onOpen,
   onMove,
+  dragging = false,
+  onDrag,
 }: {
   deal: PipelineDeal;
   stage: PipelineStage;
@@ -627,6 +663,8 @@ function DealCard({
   premium?: boolean;
   onOpen: () => void;
   onMove: (stageId: string) => void;
+  dragging?: boolean;
+  onDrag?: (on: boolean) => void;
 }) {
   const [menu, setMenu] = useState(false);
   const name = contactName(deal.contact);
@@ -634,12 +672,14 @@ function DealCard({
 
   return (
     <li
-      className="deal"
+      className={dragging ? 'deal deal--dragging' : 'deal'}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', deal.id);
         e.dataTransfer.effectAllowed = 'move';
+        onDrag?.(true);
       }}
+      onDragEnd={() => onDrag?.(false)}
     >
       <button type="button" className="deal__name" onClick={onOpen}>
         {premium && deal.title ? deal.title : name}

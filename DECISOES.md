@@ -504,3 +504,20 @@ Pedido do JP: usar o efeito "liquid glass logo reveal" com a logo da nexo na pá
 - **Onde aparece:** sozinho em todo botão só de ícone com `aria-label` (`icon-button`, ferramentas e cores do quadro, fechar do tour, botão do Nex, concluir tarefa); no menu lateral (recolhido: nome e explicação da seção; aberto: só a explicação); nos campos dos modelos de mensagem. Qualquer elemento novo entra com `data-tip`, `data-tip-sub` (atalho ou detalhe) e `data-tip-side`. Os `title` nativos que davam dica dupla saíram.
 - **Cores:** claro = pílula Tinta, texto Papel, detalhe Lavanda; escuro = pílula Papel, texto Tinta, detalhe Grafite. Fonte Inter.
 - **Acessibilidade:** abre com o mouse (350 ms na primeira vez, na hora depois) e com o foco do teclado; Esc fecha; quando o texto é diferente do nome do botão, vira `aria-describedby`. Não abre no toque. Com "reduzir movimento", aparece e some sem deslizar.
+
+## Funil de Etapas de volta em colunas (04/12/2026)
+
+- **O que aconteceu (fato):** um possível cliente abriu a demo e viu a tela Etapas como lista, sem colunas. Causa: o Quadro branco do Premium (P7, 10/11/2026) criou um estilo `.board` com `display: grid`, o mesmo nome do quadro de Etapas, e empilhou as colunas uma embaixo da outra em todo o painel. O Quadro branco passou a usar `.wboard`; um teste lê o `App.css` e falha se outra regra `.board` voltar a usar grid.
+- **Saída do funil ao arrastar (referência de comportamento: funil de vendas do Kommo, sem copiar visual):** ao começar a arrastar um cartão no computador, aparece embaixo da tela "Solte aqui: Não seguiu". Soltar ali move a cliente para a etapa de saída. Fica no corpo da página porque o vidro do painel prende o `position: fixed`. Fonte: https://support.kommo.com/docs/move-leads-through-pipeline-stages.md
+- **Conversas sem conversa aberta:** "Escolha uma conversa à esquerda" foi lido como uma ação ("colocar a conversa à esquerda"). Agora explica o que a área mostra e o que dá para fazer.
+- **Fora deste PR, aguardando o JP:** régua de relacionamento automática e disparo de e-mail com acompanhamento de abertura.
+
+## Funil de vendas, protótipo da demo (08/12/2026)
+
+- **Pedido do JP:** um protótipo de funil de vendas no estilo de um CRM de mercado (print de referência), mais bonito que as Etapas, para mostrar ao Pedro e ao Coca e ao possível cliente. "É um teste, só quero mostrar como seria."
+- **Onde fica:** só na demonstração. Menu "Funil de vendas" (some fora da demo) e link direto `#/demo-funil`, que entra na demo sem o tour geral. Tela em `screens/SalesFunnel.tsx`, estilo em `styles/funnel.css`.
+- **Dados:** 18 contatos de exemplo, inventados, no próprio arquivo; nada vai para o servidor e recarregar recomeça. A tela diz "Prévia com dados de exemplo" além da faixa da demo. Os nomes ficam sem "(demo)" para o cartão parecer o real; a marcação de demo vem da faixa e do selo.
+- **Cartão:** avatar com iniciais nas cores da marca (Roxo, Azul Elo, Lavanda, Lilás; sem foto de banco de imagem), selo do canal (WhatsApp, Instagram, ligação, site), nome, há quanto tempo, o que a pessoa quer, valor, etiqueta, última mensagem e a tarefa (hoje, atrasada, sem tarefa). Na primeira coluna aparece a mensagem em balão. Topo: total de contatos e valor; cada coluna mostra contagem e soma.
+- **Cores de situação:** verde (WhatsApp e tarefa de hoje), vermelho (tarefa atrasada) e âmbar (sem tarefa), na mesma exceção das cores das etapas. Texto sempre junto.
+- **Mexer:** arrastar entre colunas no computador; tocar no cartão abre o painel do contato, com a etapa num seletor (vale no celular). Responder, criar tarefa e mandar proposta não funcionam no protótipo, e o painel diz isso.
+- **Se aprovarem:** ligar nos dados reais (atendimentos do CRM Premium já têm valor, responsável e tarefa) e decidir se substitui o quadro de Etapas ou fica como visão de vendas.
